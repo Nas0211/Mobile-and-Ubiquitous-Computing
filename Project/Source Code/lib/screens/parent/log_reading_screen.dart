@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets.dart';
 import '../../core/app_strings.dart';
 import '../../core/date_helper.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../data/models/book.dart';
 import '../../data/models/child.dart';
 import '../../data/models/reading_log.dart';
@@ -81,57 +81,88 @@ class _LogReadingScreenState extends State<LogReadingScreen> {
       body: AppPage(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _form,
-            child: Column(
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t('date')),
-                  subtitle: Text(dateKey(_date)),
-                  trailing: const Icon(Icons.calendar_today),
-                  onTap: _pickDate,
-                ),
-                TextFormField(
-                  controller: _minutes,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: t('minutes')),
-                  validator: (v) {
-                    final n = int.tryParse(v ?? '');
-                    return (n == null || n < 1 || n > 600)
-                        ? t('minutesInvalid')
-                        : null;
-                  },
-                ),
-                DropdownButtonFormField<int?>(
-                  initialValue: _books.any((b) => b.id == _bookId)
-                      ? _bookId
-                      : null,
-                  decoration: InputDecoration(labelText: t('book')),
-                  items: [
-                    DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text(t('noBook')),
-                    ),
-                    ..._books.map(
-                      (b) => DropdownMenuItem<int?>(
-                        value: b.id,
-                        child: Text(b.title),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Form(
+                key: _form,
+                child: Column(
+                  children: [
+                    // Date picker (same element, styled like the other fields)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: _pickDate,
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: t('date'),
+                          prefixIcon: const Icon(Icons.calendar_today),
+                        ),
+                        child: Text(
+                          dateKey(_date),
+                          style: const TextStyle(fontSize: 16),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    // Minutes
+                    TextFormField(
+                      controller: _minutes,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: t('minutes'),
+                        prefixIcon: const Icon(Icons.timer),
+                      ),
+                      validator: (v) {
+                        final n = int.tryParse(v ?? '');
+                        return (n == null || n < 1 || n > 600)
+                            ? t('minutesInvalid')
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Book dropdown
+                    DropdownButtonFormField<int?>(
+                      isExpanded: true,
+                      initialValue: _books.any((b) => b.id == _bookId)
+                          ? _bookId
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: t('book'),
+                        prefixIcon: const Icon(Icons.menu_book),
+                      ),
+                      items: [
+                        DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text(t('noBook')),
+                        ),
+                        ..._books.map(
+                          (b) => DropdownMenuItem<int?>(
+                            value: b.id,
+                            child: Text(b.title, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                      ],
+                      onChanged: (v) => setState(() => _bookId = v),
+                    ),
+                    const SizedBox(height: 16),
+                    // Notes
+                    TextFormField(
+                      controller: _notes,
+                      decoration: InputDecoration(
+                        labelText: t('notes'),
+                        prefixIcon: const Icon(Icons.edit_note),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // Save
+                    FilledButton.icon(
+                      onPressed: _save,
+                      icon: const Icon(Icons.check),
+                      label: Text(t('save').toUpperCase()),
+                    ),
                   ],
-                  onChanged: (v) => setState(() => _bookId = v),
                 ),
-                TextFormField(
-                  controller: _notes,
-                  decoration: InputDecoration(labelText: t('notes')),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(onPressed: _save, child: Text(t('save'))),
-                ),
-              ],
+              ),
             ),
           ),
         ),

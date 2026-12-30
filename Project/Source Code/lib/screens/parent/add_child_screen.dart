@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets.dart';
 import '../../core/app_strings.dart';
+import '../../core/app_theme.dart';
 import '../../core/session.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../data/models/child.dart';
 import '../../data/repositories/child_repository.dart';
 
@@ -38,32 +39,82 @@ class _AddChildScreenState extends State<AddChildScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppStrings.t;
+    final editing = widget.child != null;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.child == null ? t('addChild') : t('editChild'))),
-      body: AppPage(child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: _form,
+      appBar: AppBar(title: Text(editing ? t('editChild') : t('addChild'))),
+      body: AppPage(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
           child: Column(children: [
-            TextFormField(
-              controller: _nick,
-              decoration: InputDecoration(labelText: t('nickname'), helperText: t('privacyNote')),
-              validator: (v) => (v == null || v.trim().isEmpty) ? t('required') : null,
+            // illustration
+            HeroBadge(
+              icon: editing ? Icons.edit : Icons.child_care,
+              color: editing ? AppColors.cyanDark : AppColors.purple,
             ),
-            TextFormField(
-              controller: _age,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: t('age')),
-              validator: (v) {
-                final n = int.tryParse(v ?? '');
-                return (n == null || n < 1 || n > 12) ? t('ageInvalid') : null;
-              },
+            const SizedBox(height: 20),
+
+            // privacy note (kept outside the field so it never touches the next input)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.mint,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(children: [
+                const Icon(Icons.lock_outline, color: AppColors.cyanDark),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    t('privacyNote'),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
+                ),
+              ]),
             ),
-            const SizedBox(height: 24),
-            SizedBox(width: double.infinity, child: FilledButton(onPressed: _save, child: Text(t('save')))),
+            const SizedBox(height: 12),
+
+            // form card
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Form(
+                  key: _form,
+                  child: Column(children: [
+                    TextFormField(
+                      controller: _nick,
+                      decoration: InputDecoration(
+                        labelText: t('nickname'),
+                        prefixIcon: const Icon(Icons.face),
+                      ),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? t('required') : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _age,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: t('age'),
+                        prefixIcon: const Icon(Icons.cake),
+                      ),
+                      validator: (v) {
+                        final n = int.tryParse(v ?? '');
+                        return (n == null || n < 1 || n > 12) ? t('ageInvalid') : null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: _save,
+                      icon: const Icon(Icons.check),
+                      label: Text(t('save').toUpperCase()),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
           ]),
         ),
-      )),
+      ),
     );
   }
 }

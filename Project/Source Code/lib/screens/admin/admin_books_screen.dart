@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets.dart';
 import '../../core/app_strings.dart';
+import '../../core/app_theme.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../data/models/book.dart';
 import '../../data/repositories/book_repository.dart';
 
@@ -35,9 +36,12 @@ class _AdminBooksScreenState extends State<AdminBooksScreen> {
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: title, decoration: InputDecoration(labelText: t('title'))),
+            const SizedBox(height: 12),
             TextField(controller: author, decoration: InputDecoration(labelText: t('author'))),
+            const SizedBox(height: 12),
             TextField(controller: minAge, keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: t('minAge'))),
+            const SizedBox(height: 12),
             TextField(controller: maxAge, keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: t('maxAge'))),
           ]),
@@ -80,29 +84,62 @@ class _AdminBooksScreenState extends State<AdminBooksScreen> {
     final t = AppStrings.t;
     return Scaffold(
       appBar: AppBar(title: Text(t('manageBooks'))),
-      floatingActionButton: FloatingActionButton(onPressed: () => _form(), child: const Icon(Icons.add)),
-      body: AppPage(child: FutureBuilder<List<Book>>(
-        future: _future,
-        builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-          final list = snap.data!;
-          if (list.isEmpty) return Center(child: Text(t('noData')));
-          return ListView.builder(
-            itemCount: list.length,
-            itemBuilder: (_, i) {
-              final b = list[i];
-              return ListTile(
-                title: Text(b.title),
-                subtitle: Text('${b.author}  |  ${b.minAge}-${b.maxAge}'),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(icon: const Icon(Icons.edit), onPressed: () => _form(b)),
-                  IconButton(icon: const Icon(Icons.delete), onPressed: () => _delete(b)),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _form(),
+        child: const Icon(Icons.add),
+      ),
+      body: AppPage(
+        child: FutureBuilder<List<Book>>(
+          future: _future,
+          builder: (context, snap) {
+            if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+            final list = snap.data!;
+            if (list.isEmpty) {
+              return Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const HeroBadge(icon: Icons.menu_book, color: AppColors.purple, size: 90),
+                  const SizedBox(height: 16),
+                  Text(t('noData'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ]),
               );
-            },
-          );
-        },
-      )),
+            }
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+              itemCount: list.length,
+              itemBuilder: (_, i) {
+                final b = list[i];
+                final color = AppColors.cardColors[i % AppColors.cardColors.length];
+                return Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+                    leading: CircleAvatar(
+                      radius: 24,
+                      backgroundColor: color,
+                      child: const Icon(Icons.menu_book, color: Colors.white),
+                    ),
+                    title: Text(b.title,
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${b.author}  |  ${b.minAge}-${b.maxAge}'),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppColors.purple),
+                        tooltip: t('edit'),
+                        onPressed: () => _form(b),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: AppColors.red),
+                        tooltip: t('delete'),
+                        onPressed: () => _delete(b),
+                      ),
+                    ]),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
     );
   }
 }

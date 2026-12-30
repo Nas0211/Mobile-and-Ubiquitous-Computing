@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets.dart';
 import '../../core/app_strings.dart';
+import '../../core/app_theme.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../services/notification_service.dart';
 import '../../services/settings_service.dart';
 
@@ -56,25 +57,105 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = AppStrings.t;
     return Scaffold(
       appBar: AppBar(title: Text(t('settings'))),
-      body: AppPage(child: ListView(children: [
-        ListTile(
-          title: Text(t('language')),
-          trailing: SegmentedButton<String>(
-            segments: const [ButtonSegment(value: 'en', label: Text('EN')), ButtonSegment(value: 'ms', label: Text('BM'))],
-            selected: {AppStrings.lang.value},
-            onSelectionChanged: (s) => SettingsService.setLanguage(s.first), // app restarts at home screen
-          ),
+      body: AppPage(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            // illustration
+            const Center(
+              child: HeroBadge(icon: Icons.settings, color: AppColors.purple),
+            ),
+            const SizedBox(height: 20),
+
+            // language card
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      const Icon(Icons.language, color: AppColors.cyanDark),
+                      const SizedBox(width: 10),
+                      Text(
+                        t('language'),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'en', label: Text('English')),
+                          ButtonSegment(value: 'ms', label: Text('Bahasa Malaysia')),
+                        ],
+                        selected: {AppStrings.lang.value},
+                        // app restarts at home screen
+                        onSelectionChanged: (s) => SettingsService.setLanguage(s.first),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // reminder card
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.notifications_active, color: AppColors.orange),
+                    title: Text(
+                      t('reminder'),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    value: _on,
+                    onChanged: (v) => _apply(v, _time),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.access_time,
+                      color: _on ? AppColors.cyanDark : Colors.grey,
+                    ),
+                    title: Text(
+                      t('reminderTime'),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(_time.format(context)),
+                    trailing: const Icon(Icons.chevron_right),
+                    enabled: _on,
+                    onTap: _on ? _pickTime : null,
+                  ),
+                ],
+              ),
+            ),
+
+            // note shown when notifications are not supported (web)
+            if (!NotificationService.supported)
+              Container(
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.mint,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.info_outline, color: AppColors.cyanDark),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      t('reminderNote'),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                  ),
+                ]),
+              ),
+          ],
         ),
-        SwitchListTile(title: Text(t('reminder')), value: _on, onChanged: (v) => _apply(v, _time)),
-        if (!NotificationService.supported)
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(t('reminderNote'), style: Theme.of(context).textTheme.bodySmall)),
-        ListTile(
-          title: Text(t('reminderTime')),
-          subtitle: Text(_time.format(context)),
-          enabled: _on,
-          onTap: _on ? _pickTime : null,
-        ),
-      ])),
+      ),
     );
   }
 }

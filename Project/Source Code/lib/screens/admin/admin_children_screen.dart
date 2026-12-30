@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets.dart';
 import '../../core/app_strings.dart';
+import '../../core/app_theme.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../data/models/child.dart';
 import '../../data/repositories/child_repository.dart';
 
@@ -30,6 +31,7 @@ class _AdminChildrenScreenState extends State<AdminChildrenScreen> {
         title: Text(t('editChild')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: nick, decoration: InputDecoration(labelText: t('nickname'))),
+          const SizedBox(height: 12),
           TextField(controller: age, keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: t('age'))),
         ]),
@@ -69,28 +71,62 @@ class _AdminChildrenScreenState extends State<AdminChildrenScreen> {
     final t = AppStrings.t;
     return Scaffold(
       appBar: AppBar(title: Text(t('manageChildren'))),
-      body: AppPage(child: FutureBuilder<List<Child>>(
-        future: _future,
-        builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-          final list = snap.data!;
-          if (list.isEmpty) return Center(child: Text(t('noData')));
-          return ListView.builder(
-            itemCount: list.length,
-            itemBuilder: (_, i) {
-              final c = list[i];
-              return ListTile(
-                title: Text('${c.nickname} (${c.age})'),
-                subtitle: Text('${t('parent')}: ${c.parentName}'),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(icon: const Icon(Icons.edit), onPressed: () => _edit(c)),
-                  IconButton(icon: const Icon(Icons.delete), onPressed: () => _delete(c)),
+      body: AppPage(
+        child: FutureBuilder<List<Child>>(
+          future: _future,
+          builder: (context, snap) {
+            if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+            final list = snap.data!;
+            if (list.isEmpty) {
+              return Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const HeroBadge(icon: Icons.child_care, color: AppColors.purple, size: 90),
+                  const SizedBox(height: 16),
+                  Text(t('noData'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ]),
               );
-            },
-          );
-        },
-      )),
+            }
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              itemCount: list.length,
+              itemBuilder: (_, i) {
+                final c = list[i];
+                final color = AppColors.cardColors[i % AppColors.cardColors.length];
+                return Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+                    leading: CircleAvatar(
+                      radius: 24,
+                      backgroundColor: color,
+                      child: Text(
+                        c.nickname.isEmpty ? '?' : c.nickname[0].toUpperCase(),
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
+                      ),
+                    ),
+                    title: Text('${c.nickname} (${c.age})',
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${t('parent')}: ${c.parentName ?? '-'}'),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppColors.purple),
+                        tooltip: t('edit'),
+                        onPressed: () => _edit(c),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: AppColors.red),
+                        tooltip: t('delete'),
+                        onPressed: () => _delete(c),
+                      ),
+                    ]),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
     );
   }
 }
